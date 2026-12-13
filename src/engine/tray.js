@@ -33,10 +33,10 @@ export function createTray({ game, lang = 'en-IN' } = {}) {
   const k = (n) => el.querySelector(`[data-k="${n}"]`);
   const g = wave.getContext('2d');
   const levels = new Array(60).fill(0);
-  const handlers = { turn: null, start: new Set(), live: new Set(), done: new Set() };
+  const handlers = { turn: null, start: new Set(), live: new Set(), done: new Set(), collect: new Set() };
 
   const T = {
-    el, state: 'idle', record: true, limit: 0, hold: false, lang, voice: () => getState().settings.voice,
+    el, state: 'idle', record: true, limit: 0, hold: false, lang, collect: false, collected: [], voice: () => getState().settings.voice,
     onTurn(fn) { handlers.turn = fn; },
     on(type, fn) { handlers[type].add(fn); return () => handlers[type].delete(fn); },
     setStatus(html) { status.innerHTML = html || ''; T.touched = true; },
@@ -78,6 +78,7 @@ export function createTray({ game, lang = 'en-IN' } = {}) {
     set('live');
     startedAt = performance.now();
     micStats = null;
+    T.collected = [];
     if (T.voice() === 'browser' && canRecognize) {
       rec = recognize({ lang: T.lang, onInterim: (t) => { ta.value = t; } });
     }
@@ -124,6 +125,7 @@ export function createTray({ game, lang = 'en-IN' } = {}) {
     clearTimeout(waitTimer);
     waitTimer = setTimeout(() => {
       if (T.state !== 'wait') return;
+      if (T.collected.length) return submit({ text: '', source: 'kivi' }); // chapters already saved: score them
       set('idle');
       T.setStatus('No text arrived. Press fn so Kivi can type, or type here and press Enter.');
     }, WAIT_MS);
@@ -131,6 +133,15 @@ export function createTray({ game, lang = 'en-IN' } = {}) {
 
   async function submit({ text, source }) {
     if (T.state === 'busy') return;
+    // Chapter mode: text that arrives while still talking is saved, and the meter keeps running.
+    if (T.collect && T.state === 'live') {
+      if (text.trim()) T.collected.push(text.trim());
+      input.clear();
+      handlers.collect.forEach((fn) => fn(T.collected.length, text));
+      return;
+    }
+    if (T.collected.length) { text = [...T.collected, text].filter((t) => t && t.trim()).join('\n'); T.collected = []; }
+    if (!text.trim()) return set('idle');
     clearTimeout(waitTimer); clearInterval(limitTimer);
     if (T.state === 'live') { micStats = mic.state === 'on' ? mic.endTurn() : null; offLevel?.(); offLevel = null; rec?.cancel(); rec = null; }
     const stats = micStats;

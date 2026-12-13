@@ -1,6 +1,7 @@
 // MicMeter: live loudness, speech start/end, pauses and seconds spoken. Text never comes from here (Kivi supplies it).
 import { getState, persist } from './store.js';
 
+const NOISE_MAX = 0.04;   // a room is never louder than this: talking at the very start is not learned as noise
 const PAUSE_S = 1.5;      // a gap longer than this counts as a pause
 const HANGOVER_S = 0.3;   // speech must be quiet this long to end
 
@@ -65,11 +66,11 @@ class MicMeter {
   }
 
   _loop() {
-    // rAF for smooth meters; an interval keeps timing alive if the tab is in the background.
+    // rAF for smooth meters; an interval keeps timing exact when frames are throttled (long talks, background tabs).
     const tick = () => this._frame();
     const raf = () => { tick(); this.raf = requestAnimationFrame(raf); };
     this.raf = requestAnimationFrame(raf);
-    this.iv = setInterval(() => { if (document.hidden) tick(); }, 100);
+    this.iv = setInterval(() => { if (performance.now() - this.last > 150) tick(); }, 100); // frames throttled or tab hidden
   }
 
   _frame() {
@@ -85,10 +86,10 @@ class MicMeter {
 
     if (this.calib) { // first ~0.3 s: learn the room
       this.calib.push(rms);
-      if (this.calib.length >= 18) { const s = [...this.calib].sort((a, b) => a - b); this.noise = Math.max(0.002, s[Math.floor(s.length / 2)]); this.calib = null; }
+      if (this.calib.length >= 18) { const s = [...this.calib].sort((a, b) => a - b); this.noise = Math.min(NOISE_MAX, Math.max(0.002, s[Math.floor(s.length / 2)])); this.calib = null; }
     }
     const th = this.threshold;
-    if (!this.speaking && rms < th) this.noise = Math.max(0.002, (this.noise || rms) * 0.985 + rms * 0.015);
+    if (!this.speaking && rms < th) this.noise = Math.min(NOISE_MAX, Math.max(0.002, (this.noise || rms) * 0.985 + rms * 0.015));
 
     const db = 20 * Math.log10(rms + 1e-8);
     this.level = Math.max(0, Math.min(1, (db + 62) / 48));

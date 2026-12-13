@@ -1,8 +1,8 @@
 // Share card: one image (1200×630) plus a copyable text line.
 import { h, esc, toast } from '../engine/ui.js';
 
-export function drawCard({ emoji = '🎙️', game = 'Bolo', title = '', score = '', stars = 0, lines = [], color = '#e3cf87', art = null, footer = 'Bolo · speaking games · #KiviArena' }) {
-  if (art) return drawArtCard({ game, title, score, stars, lines, art, footer });
+export function drawCard({ emoji = '🎙️', game = 'Bolo', title = '', score = '', stars = 0, lines = [], color = '#e3cf87', art = null, caption, footer = 'Bolo · speaking games · #KiviArena' }) {
+  if (art) return drawArtCard({ game, title, score, stars, lines, art, caption, footer });
   const c = document.createElement('canvas');
   c.width = 1200; c.height = 630;
   const g = c.getContext('2d');
@@ -24,19 +24,19 @@ export function drawCard({ emoji = '🎙️', game = 'Bolo', title = '', score =
 }
 
 // Card with a picture (Blind Artist: real picture vs Chhotu's drawing).
-function drawArtCard({ game, title, score, stars, lines, art, footer }) {
+function drawArtCard({ game, title, score, stars, lines, art, caption, footer }) {
   const c = document.createElement('canvas');
   c.width = 1200; c.height = 630;
   const g = c.getContext('2d');
   g.fillStyle = '#141414'; g.fillRect(0, 0, 1200, 630);
-  const w = 1100, h = (art.height / art.width) * w;
-  g.drawImage(art, 50, 110, w, Math.min(h, 420));
+  const k = Math.min(1100 / art.width, 420 / art.height), w = art.width * k, h = art.height * k;
+  g.drawImage(art, 600 - w / 2, 110, w, h);
   g.fillStyle = '#f3f0e8'; g.textBaseline = 'top';
   g.font = '800 46px -apple-system, Inter, sans-serif'; g.fillText(`${game}: ${title}`, 50, 36);
   g.fillStyle = '#e3cf87'; g.font = '900 46px -apple-system, Inter, sans-serif';
   if (score) g.fillText(`${score} ${'⭐'.repeat(stars || 0)}`, 50, 548);
   g.fillStyle = '#77736b'; g.font = '600 22px ui-monospace, Menlo, monospace'; g.fillText(footer, 640, 566);
-  g.fillStyle = '#aaa59b'; g.font = '600 20px -apple-system, sans-serif'; g.fillText('The picture                                                                     Chhotu’s drawing', 50, 86);
+  g.fillStyle = '#aaa59b'; g.font = '600 20px -apple-system, sans-serif'; g.fillText(caption ?? 'The picture                                                                     Chhotu’s drawing', 50, 86);
   return c;
 }
 

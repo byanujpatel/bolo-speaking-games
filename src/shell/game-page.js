@@ -123,11 +123,23 @@ export async function renderGame(root, id, query) {
     btn(r.againLabel || 'Play again', r.next ? '' : 'primary', () => { closeResult(); (r.again || (() => {}))(); });
     btn('Share card', 'ghost', () => openShare({
       emoji: game.emoji, game: game.name, color: getComputedStyle(gp).getPropertyValue('--c'),
-      title: r.shareTitle || r.title, score: r.big != null ? String(r.big).replace(/<[^>]+>/g, '') : '', stars: r.stars, art: r.shareArt,
+      title: r.shareTitle || r.title, score: r.big != null ? String(r.big).replace(/<[^>]+>/g, '') : '', stars: r.stars, art: r.shareArt, caption: r.shareCaption,
       lines: r.shareLines || [...r.stats.slice(0, 3).map((s) => `${s.k}: ${String(s.v).replace(/<[^>]+>/g, '')}`), a?.wordCount ? `${a.wordCount} words · ${a.fillers.count} fillers` : ''].filter(Boolean),
     }));
     btn(`More ${skill.name}`, 'ghost', () => { location.hash = `#/skill/${skill.id}`; });
     stage.append(overlay);
+    if (typeof r.countTo === 'number' && r.countTo > 0) { // score counts up, then lands
+      const el = overlay.querySelector('.score'), t0 = performance.now(), dur = Math.min(1800, 500 + r.countTo / 2);
+      let last = 0;
+      const step = (now) => {
+        if (!el.isConnected) return;
+        const k = Math.min(1, (now - t0) / dur), v = Math.round(r.countTo * (1 - Math.pow(1 - k, 3)));
+        el.textContent = v.toLocaleString('en-IN');
+        if (now - last > 70 && k < 1) { sfx.tick(k * 12); last = now; }
+        if (k < 1) requestAnimationFrame(step); else { el.textContent = r.big; sfx.stamp(); el.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' }); }
+      };
+      el.textContent = '0'; requestAnimationFrame(step);
+    }
     stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     return round;
   }
