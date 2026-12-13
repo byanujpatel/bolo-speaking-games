@@ -2,7 +2,7 @@
 // The API key lives only here (env OPENAI_API_KEY). One call per device per day.
 // The browser sends only stats, top words, repeated phrases and 3 short excerpts, never the full history.
 
-const MODEL = process.env.REMARKS_MODEL || 'gpt-6-luna';
+const MODEL = 'gpt-5-nano'; // the only model this account can use
 const BASE = process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1';
 const DAY_S = 60 * 60 * 24;
 const memory = new Map(); // fallback limiter when no KV store is configured (per server instance only)
@@ -63,7 +63,8 @@ export default async function handler(req, res) {
     const r = await fetch(`${BASE}/chat/completions`, {
       method: 'POST', signal: ctl.signal,
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
-      body: JSON.stringify({ model: MODEL, messages: [{ role: 'user', content: buildPrompt(body) }], response_format: { type: 'json_object' }, max_tokens: 450, temperature: 0.8 }),
+      // gpt-5 models: no temperature, and max_completion_tokens includes reasoning tokens.
+      body: JSON.stringify({ model: MODEL, messages: [{ role: 'user', content: buildPrompt(body) }], response_format: { type: 'json_object' }, max_completion_tokens: 2000, reasoning_effort: 'minimal' }),
     });
     if (!r.ok) return res.status(502).json({ error: 'The remarks service is busy. Try again later.' });
     const j = await r.json();

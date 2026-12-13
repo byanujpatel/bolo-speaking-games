@@ -62,7 +62,7 @@ Environment variables for the function:
 | Name | Needed | What |
 | --- | --- | --- |
 | `OPENAI_API_KEY` | for remarks | Kept only in the function. Use a small prepaid balance with auto-recharge off. |
-| `REMARKS_MODEL` | no | Defaults to `gpt-6-luna`. |
+| (model) | fixed | Remarks always use `gpt-5-nano` (set in `api/remarks.js`). |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | recommended | Vercel KV / Upstash, used to enforce 1 call per device per day. Without them, the limit is per server instance only. |
 
 Remarks are opt-in: the button says that 3 short excerpts go to OpenAI. The browser sends only grades, top words, repeated phrases and three 60-word excerpts, never the full history.
