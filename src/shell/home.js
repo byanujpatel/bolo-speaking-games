@@ -51,7 +51,7 @@ export function renderHome(page) {
   page.innerHTML = `
   <section class="hero">
     <div>
-      <div class="hero-badges"><span class="chip"><span class="dot"></span> Runs in your browser</span><span class="chip">23 voice games</span><span class="chip">Built for Kivi</span></div>
+      <div class="hero-badges"><span class="chip"><span class="dot"></span> Runs in your browser</span><span class="chip">${GAMES.length} voice games</span><span class="chip">Built for Kivi</span></div>
       <h1>What do you want to <span class="pill-hl">get better</span> at?</h1>
       <p class="lead">Pick a skill, tap the mic and talk. Kivi types what you say, the game scores it, and every word adds to your progress.</p>
       <div class="row wrap">
@@ -80,7 +80,7 @@ export function renderHome(page) {
 
   ${recent.length ? `<div class="section-h"><h2>Jump back in</h2></div><div class="grid auto">${recent.map((r) => gameCard(r.game)).join('')}</div>` : ''}
 
-  <div class="section-h"><h2>Start with these</h2><span class="muted" style="font-size:13px">The 5 flagship games</span></div>
+  <div class="section-h"><h2>Start with these</h2><span class="muted" style="font-size:13px">The ${GAMES.filter((g) => g.prd).length} flagship games</span></div>
   <div class="grid auto">${GAMES.filter((g) => g.prd).map(gameCard).join('')}</div>`;
 }
 

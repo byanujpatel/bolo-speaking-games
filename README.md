@@ -1,6 +1,6 @@
 # Bolo: speaking games for Kivi
 
-23 browser games that train how you speak. Pick a skill, pick a game, press fn and talk. Kivi pastes what you said, and the game scores it with simple rules. Every turn also feeds your progress: words spoken, fillers, coherence, pace, word variety and more, with a coach that tells you what to fix next.
+25 browser games that train how you speak. Pick a skill, pick a game, press fn and talk. Kivi pastes what you said, and the game scores it with simple rules. Every turn also feeds your progress: words spoken, fillers, coherence, pace, word variety and more, with a coach that tells you what to fix next.
 
 ## Run it
 
@@ -58,17 +58,19 @@ All data stays in the browser (localStorage key `bolo.v1`). Export or reset it f
 
 ## Deploy (Vercel)
 
-The site is static (`dist/`). The only server code is `api/remarks.js`, which writes the optional report-card remarks.
+The site is static (`dist/`). The only server code is `api/remarks.js`, which writes the optional report-card remarks, and `api/host.js`, the AI host for Hot Seat.
 
 Environment variables for the function:
 
 | Name | Needed | What |
 | --- | --- | --- |
-| `OPENAI_API_KEY` | for remarks | Kept only in the function. Use a small prepaid balance with auto-recharge off. |
-| (model) | fixed | Remarks always use `gpt-5-nano` (set in `api/remarks.js`). |
+| `OPENAI_API_KEY` | for remarks and the Hot Seat host | Kept only in the function. Use a small prepaid balance with auto-recharge off. |
+| (model) | fixed | Remarks and the Hot Seat host always use `gpt-5-nano`. |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | recommended | Vercel KV / Upstash, used to enforce 1 call per device per day. Without them, the limit is per server instance only. |
 
 Remarks are opt-in: the button says that 3 short excerpts go to OpenAI. The browser sends only grades, top words, repeated phrases and three 60-word excerpts, never the full history.
+
+Hot Seat is the one game that sends what you say: each answer (clipped to 700 characters) plus the last few questions go to `api/host.js`, which asks `gpt-5-nano` for the next question. The game says so on its start screen. Each device gets up to 400 host calls a day (needs the KV store to hold across server instances). Without a key, or offline, the host falls back to a local question deck.
 
 ## Adding a game
 

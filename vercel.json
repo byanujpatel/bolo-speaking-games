@@ -3,5 +3,12 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "functions": { "api/remarks.js": { "maxDuration": 30 } }
+  "functions": {
+    "api/remarks.js": {
+      "maxDuration": 30
+    },
+    "api/host.js": {
+      "maxDuration": 30
+    }
+  }
 }
