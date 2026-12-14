@@ -10,6 +10,11 @@ import { renderLab } from './shell/lab.js';
 import { openSearch } from './shell/search.js';
 import { onStats } from './engine/stats.js';
 import { mic } from './engine/mic.js';
+import { inject } from '@vercel/analytics';
+import { injectSpeedInsights } from '@vercel/speed-insights';
+
+inject();
+injectSpeedInsights();
 
 const shell = buildShell(document.getElementById('app'));
 let cleanup = null;
