@@ -219,3 +219,32 @@ p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* ---------- Play mode: the whole game fits one screen ---------- */
+.ni { font-style: normal; display: inline-grid; place-items: center; width: 18px; flex: none; }
+.app.playing { height: 100dvh; min-height: 0; overflow: hidden; grid-template-columns: 62px minmax(0, 1fr); }
+.app.playing .main { height: 100dvh; min-height: 0; }
+.app.playing .topbar { padding: 8px 18px; min-height: 48px; }
+.app.playing .menu-btn { display: inline-flex; }
+.app.playing .page { flex: 1; min-height: 0; display: flex; padding: 12px 18px 12px; max-width: 1440px; }
+/* icon rail */
+.app.playing .side:not(.open) { padding: 12px 8px; align-items: center; gap: 4px; overflow-x: hidden; }
+.app.playing .side:not(.open) .logo { padding: 2px 0 10px; }
+.app.playing .side:not(.open) .logo > span:last-child,
+.app.playing .side:not(.open) .nav-item > span,
+.app.playing .side:not(.open) .search-btn > span,
+.app.playing .side:not(.open) .nav-label,
+.app.playing .side:not(.open) .nav-sub,
+.app.playing .side:not(.open) .side-foot { display: none; }
+.app.playing .side:not(.open) .nav-item > .tile-ico { display: grid; }
+.app.playing .side:not(.open) .nav-item, .app.playing .side:not(.open) .search-btn { width: 42px; height: 38px; padding: 0; justify-content: center; margin: 0; }
+.app.playing .side:not(.open) .nav-group { margin-top: 2px; }
+.app.playing .side.open { position: fixed; z-index: 90; left: 0; top: 0; width: var(--side-w); box-shadow: var(--shadow); }
+@media (max-width: 760px) {
+  .app.playing { grid-template-columns: 1fr; }
+  .app.playing .side:not(.open) { display: none; }
+  .app.playing .side.open { display: flex; }
+  .app.playing .page { padding: 8px 10px; }
+  .app.playing .topbar { padding: 6px 10px; min-height: 44px; }
+  .app.playing .top-actions .btn.sm, .app.playing .crumbs a:first-child, .app.playing .crumbs span:first-of-type { display: none; }
+}

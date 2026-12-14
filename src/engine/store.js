@@ -12,7 +12,8 @@ const fresh = () => ({
   games: {},        // per-game progress
   rounds: [],       // last 500 game results (score100 per skill)
   excuses: [],      // Excuse Court memory: [{ c: cause, day }]
-  settings: { theme: null, sound: true, voice: 'kivi', noise: null, names: [], spokenLangs: ['English', 'Hindi'] },
+  lexicon: {},      // every word you have said in Bolo: { word: first day }
+  settings: { theme: null, sound: true, voice: 'kivi', handsFree: true, noise: null, names: [], spokenLangs: ['English', 'Hindi'] },
 });
 
 function read() {

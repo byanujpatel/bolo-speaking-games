@@ -40,10 +40,10 @@ export function renderSide(side, route) {
   const activeGame = route.name === 'play' ? gameById(route.id) : null;
   const activeSkill = route.name === 'skill' ? route.id : activeGame?.skill;
   if (activeSkill) open.add(activeSkill);
-  const item = (href, ico, label, on, extra = '') => `<a class="nav-item ${on ? 'on' : ''}" href="${href}">${ico}<span>${label}</span>${extra}</a>`;
+  const item = (href, ico, label, on, extra = '') => `<a class="nav-item ${on ? 'on' : ''}" href="${href}" title="${label}"><i class="ni">${ico}</i><span>${label}</span>${extra}</a>`;
   side.innerHTML = `
     <a class="logo" href="#/"><span class="logo-mark">🎙</span><span>BOLO<small>Speaking games for Kivi</small></span></a>
-    <button class="search-btn" type="button" data-search>⌕ Search games<span class="kbd">⌘K</span></button>
+    <button class="search-btn" type="button" data-search title="Search games"><i class="ni">⌕</i><span>Search games</span><span class="kbd">⌘K</span></button>
     ${item('#/', '⌂', 'Home', route.name === 'home')}
     ${item('#/progress', '📈', 'My progress', route.name === 'progress')}
     ${item('#/check', '🎯', 'Find my weak spot', route.name === 'check')}
@@ -53,7 +53,7 @@ export function renderSide(side, route) {
       const games = gamesForSkill(s.id);
       const isOpen = open.has(s.id);
       return `<div class="nav-group" data-skill="${s.id}">
-        <a class="nav-item ${route.name === 'skill' && route.id === s.id ? 'on' : ''}" href="#/skill/${s.id}" style="--c:${skillColor(s.id)}">
+        <a class="nav-item ${route.name === 'skill' && route.id === s.id ? 'on' : ''}" href="#/skill/${s.id}" title="${s.name}" style="--c:${skillColor(s.id)}">
           <span class="tile-ico">${s.emoji}</span><span>${s.name}</span><span class="count">${grades[s.id].grade || games.length}</span>
           <span class="caret" data-caret="${s.id}" role="button" aria-label="Show ${s.name} games" style="margin-left:4px;font-size:11px;opacity:.6">${isOpen ? '▾' : '▸'}</span>
         </a>

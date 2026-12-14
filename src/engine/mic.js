@@ -1,5 +1,6 @@
 // MicMeter: live loudness, speech start/end, pauses and seconds spoken. Text never comes from here (Kivi supplies it).
 import { getState, persist } from './store.js';
+import { pitchOf } from './voiceviz.js';
 
 const NOISE_MAX = 0.04;   // a room is never louder than this: talking at the very start is not learned as noise
 const PAUSE_S = 1.5;      // a gap longer than this counts as a pause
@@ -9,7 +10,7 @@ class MicMeter {
   constructor() {
     this.state = 'off'; // off | starting | on | denied | error
     this.handlers = {};
-    this.level = 0; this.rms = 0; this.speaking = false;
+    this.level = 0; this.rms = 0; this.speaking = false; this.pitch = null; this._pf = 0;
     this.noise = getState().settings.noise || null;
     this.turn = null;
     this.silence = 0;      // seconds since speech last ended (continuous)
@@ -30,7 +31,11 @@ class MicMeter {
       try {
         this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
         this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-        if (this.ctx.state === 'suspended') await this.ctx.resume();
+        if (this.ctx.state === 'suspended') {
+          // Without a click in this visit the browser may keep audio paused: wake it on the next click.
+          await Promise.race([this.ctx.resume(), new Promise((r) => setTimeout(r, 700))]);
+          if (this.ctx.state === 'suspended') document.addEventListener('pointerdown', () => this.ctx?.resume(), { once: true, capture: true });
+        }
         const src = this.ctx.createMediaStreamSource(this.stream);
         this.an = this.ctx.createAnalyser();
         this.an.fftSize = 1024;
@@ -95,6 +100,9 @@ class MicMeter {
     this.level = Math.max(0, Math.min(1, (db + 62) / 48));
 
     if (rms > th) { this.above += dt; this.below = 0; } else { this.below += dt; this.above = 0; }
+    // pitch only while voiced, every other frame (keeps the loop light)
+    if (rms > th) { if ((this._pf ^= 1)) { const p = pitchOf(this.buf, this.ctx.sampleRate); this.pitch = p ? (this.pitch ? this.pitch * 0.6 + p * 0.4 : p) : this.pitch; } }
+    else if (this.below > 0.25) this.pitch = null;
     let ended = false;
     if (!this.speaking && this.above >= 0.06) {
       this.speaking = true;
@@ -115,11 +123,13 @@ class MicMeter {
     }
     if (!this.speaking && !ended && this.heardOnce) this.silence += dt;
     if (this.turn && this.speaking) this.turn.seconds += dt;
-    this.emit('level', { level: this.level, speaking: this.speaking, silence: this.speaking ? 0 : this.silence, dt, turn: this.turnStats() });
+    this.emit('level', { level: this.level, pitch: this.pitch, speaking: this.speaking, silence: this.speaking ? 0 : this.silence, dt, turn: this.turnStats() });
   }
 
-  beginTurn() {
-    this.turn = { started: performance.now(), firstSpeech: null, lastSpeech: null, seconds: 0, pauses: 0, longestPause: 0 };
+  // preroll: seconds already spoken before the turn began (hands-free start hears you first).
+  beginTurn(preroll = 0) {
+    const now = performance.now();
+    this.turn = { started: now - preroll * 1000, firstSpeech: preroll ? now - preroll * 1000 : null, lastSpeech: null, seconds: preroll, pauses: 0, longestPause: 0 };
     this.silence = 0;
   }
   turnStats() {

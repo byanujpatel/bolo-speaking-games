@@ -73,7 +73,7 @@ export default {
         <div class="tc-start" data-start></div>
       </div>
       <details class="tc-board" data-board></details>
-      <p class="faint" style="font-size:12px;margin-top:8px">Long talk? Press <b>fn</b> every minute or so: Kivi saves each chapter and the city keeps growing. Tap the mic button when you are done.</p>`;
+      <p class="faint tc-note" style="font-size:12px;margin-top:8px">Long talk? Press <b>fn</b> every minute or so: Kivi saves each chapter and the city keeps growing. When you are done, stay quiet for a few seconds (or tap the mic button).</p>`;
     const cv = el.querySelector('[data-c]'), g = cv.getContext('2d');
     g.scale(2, 2);
     const $ = (s) => el.querySelector(s);
@@ -134,7 +134,7 @@ export default {
     }
     function goals() {
       if (isDaily()) { $('[data-goals]').innerHTML = `<span class="chip">Today’s goal: <b>${goal.name} · ${goal.label}</b></span>`; return; }
-      $('[data-goals]').innerHTML = GOALS.map((G, i) => `<button class="lvl ${G === goal ? 'on' : ''}" data-g="${i}" type="button">${G.name} · ${G.label}${data.best[i] ? ` · 🏆 ${data.best[i]}` : ''}</button>`).join('');
+      $('[data-goals]').innerHTML = GOALS.map((G, i) => `<button class="lvl ${G === goal ? 'on' : ''}" data-g="${i}" type="button">${G.name}<span class="tc-gl"> · ${G.label}</span>${data.best[i] ? `<span class="tc-gl"> · 🏆 ${data.best[i]}</span>` : ''}</button>`).join('');
       el.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => { if (S.live) return; data.goal = +b.dataset.g; ctx.save(); fresh(); }));
     }
     function quests() {

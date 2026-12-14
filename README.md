@@ -24,9 +24,12 @@ npm run build
 
 ## How a turn works
 
-1. Tap the mic button. The live meter starts (seconds spoken, estimated words, pauses).
-2. Press **fn**, talk, press **fn** again. Kivi types the text into the focused box.
-3. 650 ms after the paste, the turn is sent. Typing and pressing Enter also works, but typed turns don't count toward words spoken.
+1. **Hands-free (default):** tap the mic once per visit. After that the mic keeps listening on game pages (a "Listening" line shows, with a pause button; it sleeps after 2 quiet minutes). Press **fn** and talk: the turn starts by itself when you speak.
+2. While you talk, the tray draws an aurora ribbon from your voice: height follows pitch, thickness follows loudness, and pauses fade it.
+3. Press **fn** again. Kivi types the text into the focused box, and 650 ms later the turn is sent. The tray replays your talk karaoke-style (words light up roughly when you said them, fillers in red, long pauses marked), and words you've never said in Bolo pop out as cards. Your word book count shows as 📚 in the tray.
+4. Typing and pressing Enter also works, but typed turns don't count toward words spoken. Hands-free can be turned off in Kivi Lab; then you tap the mic each turn.
+
+Game pages fit one screen on laptops and phones: the sidebar folds into an icon rail, the tray is docked under the game, and big canvases shrink to fit.
 
 Kivi removes "um" and "uh", so pauses and hesitation come from the mic meter, not the text.
 

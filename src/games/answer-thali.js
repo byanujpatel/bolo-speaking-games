@@ -46,7 +46,7 @@ export default {
     el.innerHTML = `
       <div class="row wrap" data-modes></div>
       <div class="prompt-card" style="margin-top:12px" data-card></div>
-      <div class="card" style="margin-top:14px;border-radius:50%;aspect-ratio:2.6;display:grid;place-items:center;background:radial-gradient(ellipse, var(--card-3), var(--card-2) 70%)"><div class="row" style="gap:16px" data-thali></div></div>`;
+      <div class="card thali" style="margin-top:14px;border-radius:50%;aspect-ratio:2.6;display:grid;place-items:center;background:radial-gradient(ellipse, var(--card-3), var(--card-2) 70%)"><div class="row" style="gap:16px" data-thali></div></div>`;
     function bowls(res) {
       el.querySelector('[data-thali]').innerHTML = MODES[mode].parts.map((p, i) => {
         const r = res?.[i];

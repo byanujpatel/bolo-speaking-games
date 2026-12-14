@@ -32,6 +32,7 @@ async function go() {
   route = parse();
   if (route.name !== 'play' && mic.state === 'on') mic.stop();
   shell.side.classList.remove('open');
+  document.querySelector('.app').classList.toggle('playing', route.name === 'play');
   renderSide(shell.side, route);
   renderCrumbs(shell.crumbs, route);
   renderStreak(shell.streak);

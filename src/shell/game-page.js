@@ -21,10 +21,11 @@ export async function renderGame(root, id, query) {
   <div class="gp" style="--c:${skillColor(game.skill)}">
     <div class="gp-head">
       <div class="ico">${game.emoji}</div>
-      <div>
+      <div class="gp-title">
         <h1>${esc(game.name)}</h1>
         <div class="sub">${esc(game.hook)}</div>
       </div>
+      <button class="btn sm ghost rules-btn" type="button" aria-expanded="false">ⓘ How to play</button>
       <div class="rules">${game.rules.map((r, i) => `<div class="rule"><b>${i + 1}</b>${esc(r)}</div>`).join('')}</div>
     </div>
     <div class="stage"><div class="stage-inner"></div></div>
@@ -34,6 +35,9 @@ export async function renderGame(root, id, query) {
   const inner = root.querySelector('.stage-inner');
   const tray = game.mic === 'none' ? null : createTray({ game: id });
   if (tray) gp.append(tray.el);
+  const rulesBtn = gp.querySelector('.rules-btn');
+  rulesBtn.addEventListener('click', () => { const on = gp.classList.toggle('show-rules'); rulesBtn.setAttribute('aria-expanded', on); });
+  const stopFit = fitStage(gp, stage, inner, tray?.el);
 
   const daily = query?.has?.('daily');
   const seed = daily ? `daily:${dayKey()}:${id}` : `${id}:${Date.now()}`;
@@ -127,7 +131,7 @@ export async function renderGame(root, id, query) {
       lines: r.shareLines || [...r.stats.slice(0, 3).map((s) => `${s.k}: ${String(s.v).replace(/<[^>]+>/g, '')}`), a?.wordCount ? `${a.wordCount} words · ${a.fillers.count} fillers` : ''].filter(Boolean),
     }));
     btn(`More ${skill.name}`, 'ghost', () => { location.hash = `#/skill/${skill.id}`; });
-    stage.append(overlay);
+    gp.append(overlay);
     if (typeof r.countTo === 'number' && r.countTo > 0) { // score counts up, then lands
       const el = overlay.querySelector('.score'), t0 = performance.now(), dur = Math.min(1800, 500 + r.countTo / 2);
       let last = 0;
@@ -140,7 +144,6 @@ export async function renderGame(root, id, query) {
       };
       el.textContent = '0'; requestAnimationFrame(step);
     }
-    stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     return round;
   }
 
@@ -150,5 +153,50 @@ export async function renderGame(root, id, query) {
   catch (e) { console.error(e); inner.innerHTML = `<div class="card">This game hit an error: ${esc(e.message)}</div>`; }
   data.lastPlayed = Date.now();
   persist();
-  return () => { try { cleanup?.(); } catch (e) { console.error(e); } tray?.destroy(); stopSpeaking(); mic.stop(); };
+  // The mic stays on between games (hands-free); main.js stops it when you leave the games.
+  return () => { try { cleanup?.(); } catch (e) { console.error(e); } stopFit(); tray?.destroy(); stopSpeaking(); };
+}
+
+// One-screen fit: the stage takes the space between header and tray; the biggest canvas shrinks so the
+// whole game is visible without scrolling. Anything still too tall scrolls inside the stage only.
+function fitStage(gp, stage, inner, trayEl) {
+  let timer = 0;
+  const fit = () => {
+    timer = 0;
+    gp.style.setProperty('--tray-h', `${trayEl ? trayEl.offsetHeight + 10 : 0}px`);
+    const cs = [...inner.querySelectorAll('canvas')].filter((c) => c.offsetParent && !c.closest('.result-wrap') && c.width * c.height > 60000);
+    if (!cs.length) return;
+    const hOf = (el) => el.getBoundingClientRect().height;
+    const c = cs.reduce((a, b) => (hOf(b) > hOf(a) ? b : a));
+    const ch = hOf(c);
+    const avail = stage.clientHeight - (inner.scrollHeight - ch) - 2;
+    const fixed = (el) => el.style.height && el.style.height.endsWith('px');
+    // Fixed-height canvas: lower its height and draw it uncropped and unstretched inside.
+    if (fixed(c)) {
+      const orig = +(c.dataset.fitH ||= parseFloat(c.style.height));
+      const want = Math.round(Math.max(150, Math.min(orig, avail)));
+      if (Math.abs(ch - want) > 3) { c.style.height = `${want}px`; c.style.objectFit = 'contain'; }
+      return;
+    }
+    // Otherwise shrink widths (all canvases side by side); a canvas in its own positioned frame shrinks with the frame.
+    for (const cv of cs) {
+      if (fixed(cv)) continue;
+      const ar = cv.width / cv.height;
+      const par = cv.parentElement;
+      const box = par !== inner && getComputedStyle(par).position === 'relative' && par.children.length <= 6 ? par : cv;
+      const fullW = (box === par ? par.parentElement : par).clientWidth;
+      const want = Math.max(200, Math.min(fullW, Math.floor(avail * ar)));
+      const cur = parseFloat(box.style.maxWidth) || fullW;
+      if (Math.abs(cur - want) > 3) { box.style.maxWidth = want >= fullW ? '' : `${want}px`; box.style.marginInline = 'auto'; }
+    }
+  };
+  const schedule = () => { if (!timer) timer = setTimeout(fit, 120); };
+  const ro = new ResizeObserver(schedule);
+  ro.observe(stage);
+  if (trayEl) ro.observe(trayEl);
+  const mo = new MutationObserver(schedule);
+  mo.observe(inner, { childList: true });
+  const kick = setInterval(schedule, 1500); // games that swap screens deep inside the stage
+  schedule();
+  return () => { ro.disconnect(); mo.disconnect(); clearTimeout(timer); clearInterval(kick); };
 }

@@ -12,9 +12,14 @@ function ac() {
   } catch { return null; }
 }
 
+// When our own sounds play, the hands-free mic must not mistake them for you talking.
+export const fxClock = { until: 0 };
+const busyFor = (sec) => { fxClock.until = Math.max(fxClock.until, performance.now() + sec * 1000 + 250); };
+
 function tone({ f = 440, f2 = null, t = 0.12, type = 'sine', vol = 0.12, delay = 0 }) {
   const a = ac();
   if (!a) return;
+  busyFor(delay + t);
   const o = a.createOscillator(), g = a.createGain();
   const s = a.currentTime + delay;
   o.type = type;
@@ -30,6 +35,7 @@ function tone({ f = 440, f2 = null, t = 0.12, type = 'sine', vol = 0.12, delay =
 function noise(t = 0.15, vol = 0.18, delay = 0) {
   const a = ac();
   if (!a) return;
+  busyFor(delay + t);
   const buf = a.createBuffer(1, a.sampleRate * t, a.sampleRate);
   const d = buf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);

@@ -38,6 +38,7 @@ export function renderLab(page) {
   <div class="card stack">
     <label class="row spread"><span><b>Voice input</b><br><span class="faint" style="font-size:13px">Kivi is the default. Browser voice works in Chrome without Kivi, but Chrome sends the audio to Google.</span></span>
       <select data-voice style="padding:8px;border-radius:8px;background:var(--card-2);border:1px solid var(--line-2)"><option value="kivi">Kivi (fn key)</option><option value="browser" ${canRecognize ? '' : 'disabled'}>Browser voice${canRecognize ? '' : ' (not in this browser)'}</option></select></label>
+    <label class="row spread"><span><b>Hands-free</b><br><span class="faint" style="font-size:13px">Keep the mic listening on game pages so a turn starts when you speak. Just press fn. Sound is measured on this Mac only.</span></span><input type="checkbox" data-hands ${st.handsFree !== false ? 'checked' : ''}></label>
     <label class="row spread"><span><b>Sound effects</b></span><input type="checkbox" data-sound ${st.sound ? 'checked' : ''}></label>
     <div class="row spread"><span><b>Mic sensitivity</b><br><span class="faint" style="font-size:13px">Noisy room? Stay quiet for 2 seconds while it listens.</span></span><button class="btn sm" data-cal type="button">Recalibrate</button></div>
     <label class="stack" style="gap:4px"><b>My names</b><span class="faint" style="font-size:13px">Names in Latin letters that should not count as English words (comma separated).</span><input data-names value="${esc((st.names || []).join(', '))}" style="padding:10px;border-radius:8px;background:var(--card-2);border:1px solid var(--line-2)"></label>
@@ -120,6 +121,7 @@ export function renderLab(page) {
   voice.value = st.voice || 'kivi';
   voice.addEventListener('change', () => { setting('voice', voice.value); toast(voice.value === 'browser' ? 'Browser voice on (Chrome speech service)' : 'Kivi input on'); });
   page.querySelector('[data-sound]').addEventListener('change', (e) => setting('sound', e.target.checked));
+  page.querySelector('[data-hands]').addEventListener('change', (e) => { setting('handsFree', e.target.checked); toast(e.target.checked ? 'Hands-free on: just press fn and talk' : 'Hands-free off: tap the mic each turn'); });
   page.querySelector('[data-cal]').addEventListener('click', async (e) => {
     e.target.textContent = 'Stay quiet…';
     const ok = await mic.calibrate();
