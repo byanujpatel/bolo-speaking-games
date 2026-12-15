@@ -72,7 +72,7 @@ export async function renderGame(root, id, query) {
     if (tray) { tray.hold = false; tray.ready(); }
   }
 
-  // result: { score100, stars, title, big, sub, stats:[{k,v}], analysis, transcriptHTML, records, badges, next, again, share, tip, manual, showTranscript }
+  // result: { score100, stars, title, big, sub, hero (html above the stats), stats:[{k,v}], analysis, transcriptHTML, records, badges, next, again, share, tip, manual, showTranscript }
   function finish(result) {
     const r = { stars: 0, stats: [], records: {}, badges: [], ...result };
     const round = recordRound({ game: id, score100: r.score100 ?? 0, stars: r.stars, records: r.records, badges: r.badges, manual: r.manual });
@@ -109,6 +109,7 @@ export async function renderGame(root, id, query) {
           ${r.big != null ? `<div class="score">${r.big}</div>` : ''}
         </div>
         ${recs.length || badges.length ? `<div class="row wrap" style="margin-top:12px">${recs.map((x) => `<span class="newrec">NEW RECORD · ${esc(x.label)}: ${fmt(x.v)}</span>`).join('')}${badges.map((b) => `<span class="newrec">${b.e} ${esc(b.name)}</span>`).join('')}</div>` : ''}
+        ${r.hero || ''}
         <div class="stats">${[...r.stats, ...speechStats].map((s) => `<div class="stat"><div class="k">${esc(s.k)}</div><div class="v">${s.v}</div>${s.d || ''}</div>`).join('')}</div>
         ${r.body || ''}
         ${tip ? `<div class="fixnext"><div class="e">${tip.e}</div><div><b>${esc(tip.title)}</b><span>${tip.body}</span></div></div>` : ''}
@@ -164,7 +165,7 @@ function fitStage(gp, stage, inner, trayEl) {
   const fit = () => {
     timer = 0;
     gp.style.setProperty('--tray-h', `${trayEl ? trayEl.offsetHeight + 10 : 0}px`);
-    const cs = [...inner.querySelectorAll('canvas')].filter((c) => c.offsetParent && !c.closest('.result-wrap') && c.width * c.height > 60000);
+    const cs = [...inner.querySelectorAll('canvas')].filter((c) => c.offsetParent && !c.closest('.result-wrap, [data-nofit]') && c.width * c.height > 60000);
     if (!cs.length) return;
     const hOf = (el) => el.getBoundingClientRect().height;
     const c = cs.reduce((a, b) => (hOf(b) > hOf(a) ? b : a));

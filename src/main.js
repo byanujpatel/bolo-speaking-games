@@ -1,7 +1,7 @@
 import './styles/app.css';
 import './styles/game.css';
 import { buildShell, renderSide, renderCrumbs, renderStreak, bumpWords } from './shell/layout.js';
-import { renderHome, renderSkill } from './shell/home.js';
+import { renderHome, renderSkill, renderGames } from './shell/home.js';
 import { renderGame } from './shell/game-page.js';
 import { renderProgress } from './shell/progress.js';
 import { renderReport } from './shell/report.js';
@@ -44,7 +44,7 @@ async function go() {
   const page = shell.page;
   page.innerHTML = '';
   window.scrollTo(0, 0);
-  const views = { home: renderHome, skill: renderSkill, play: renderGame, progress: renderProgress, report: renderReport, check: renderCheck, lab: renderLab };
+  const views = { home: renderHome, games: renderGames, skill: renderSkill, play: renderGame, progress: renderProgress, report: renderReport, check: renderCheck, lab: renderLab };
   const view = views[route.name] || renderHome;
   cleanup = await view(page, route.id, route.query);
 }

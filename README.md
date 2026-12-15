@@ -1,6 +1,6 @@
 # Bolo: speaking games for Kivi
 
-25 browser games that train how you speak. Pick a skill, pick a game, press fn and talk. Kivi pastes what you said, and the game scores it with simple rules. Every turn also feeds your progress: words spoken, fillers, coherence, pace, word variety and more, with a coach that tells you what to fix next.
+26 browser games that train how you speak. Pick a game, press fn and talk. Kivi pastes what you said, and the game scores it with simple rules. Every turn also feeds your progress: words spoken, fillers, coherence, pace, word variety and more, with a coach that tells you what to fix next.
 
 ## Run it
 
@@ -27,7 +27,7 @@ npm run build
 1. **Hands-free (default):** tap the mic once per visit. After that the mic keeps listening on game pages (a "Listening" line shows, with a pause button; it sleeps after 2 quiet minutes). Press **fn** and talk: the turn starts by itself when you speak.
 2. While you talk, the tray draws an aurora ribbon from your voice: height follows pitch, thickness follows loudness, and pauses fade it.
 3. Press **fn** again. Kivi types the text into the focused box, and 650 ms later the turn is sent. The tray replays your talk karaoke-style (words light up roughly when you said them, fillers in red, long pauses marked), and words you've never said in Bolo pop out as cards. Your word book count shows as 📚 in the tray.
-4. Typing and pressing Enter also works, but typed turns don't count toward words spoken. Hands-free can be turned off in Kivi Lab; then you tap the mic each turn.
+4. Typing and pressing Enter also works, but typed turns don't count toward words spoken. Hands-free can be turned off in Settings (Kivi Lab); then you tap the mic each turn.
 
 Game pages fit one screen on laptops and phones: the sidebar folds into an icon rail, the tray is docked under the game, and big canvases shrink to fit.
 
@@ -37,13 +37,17 @@ Kivi removes "um" and "uh", so pauses and hesitation come from the mic meter, no
 
 | Skill | Games |
 | --- | --- |
-| Fluency | Word Bridge, Tiger Run, JAM, Perfect 30 |
+| Fluency | Word Bridge, Tiger Run, Talk City, JAM, Perfect 30 |
 | Clarity | Twister Tower, Sound Shootout, Echo |
 | Precision | Blind Artist, Edit Speedrun, Commentary Box, Customer Care Escape |
 | Persuasion | Permission Granted?, Excuse Court, Sell This Junk, Auto Fare Fight |
-| Structure | Answer Thali, Dadi Explainer, GD Room |
+| Structure | Answer Thali, Mind Garden, Hot Seat, Dadi Explainer, GD Room |
 | Vocabulary | Word Upgrade, Rhyme Rush, Kahani Chain |
 | Languages | No-English Challenge, Bhasha Roulette |
+
+The home page is made for a first visit: one line on what Bolo is, 3 steps (pick a game, press fn and talk, get your score) and 6 starter games. Returning players see their words, streak, one coach tip and a Continue button. **All games** lists every game with skill filters. In the sidebar, each skill opens and closes with a click and remembers its state.
+
+**Mind Garden:** talk about a topic and a tree grows. Every 8 s of talking a bud pops up with a cue (your point, why, an example, a number, the other side, a feeling; golden cues after a minute). Press fn any time: the text is saved as a chapter and every cue you used blooms. When you finish, cues you skipped wilt and the tip names the one you missed most.
 
 Read-aloud games (Twister Tower, Sound Shootout, Echo) count your words, but they don't affect your word-variety, coherence or pace trends, because the words come from a script.
 

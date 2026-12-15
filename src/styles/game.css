@@ -360,3 +360,62 @@
   .hs-chat-h { display: none; } .hs-msgs { padding: 6px 10px; font-size: 12px; gap: 3px; }
   .hs-start-t { font-size: 20px; }
 }
+
+/* ---------- Mind Garden ---------- */
+.mg { position: relative; height: 520px; border-radius: 18px; overflow: hidden; background: #7ec8f2; isolation: isolate; }
+.app.playing .mg { height: max(360px, calc(100cqh - 32px)); }
+.mg canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mg-hud { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 14px; border-radius: 14px; background: rgba(12, 20, 32, .45); color: #fff; backdrop-filter: blur(6px); }
+.mg-topic { flex: 1 1 260px; min-width: 0; }
+.mg-topic small { font-size: 11px; opacity: .75; text-transform: uppercase; letter-spacing: .08em; margin-right: 4px; }
+.mg-topic b { font-size: 16px; font-weight: 800; }
+.mg-stats { display: flex; gap: 14px; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.mg-stats b { font-weight: 800; }
+.mg-goal { flex: 1 0 100%; height: 6px; border-radius: 9px; background: rgba(255,255,255,.2); overflow: hidden; }
+.mg-goal i { display: block; height: 100%; width: 0; border-radius: 9px; background: linear-gradient(90deg, #8ee06b, #ffd84d); transition: width .3s; }
+.mg-cue { position: absolute; left: 12px; right: 12px; top: 74px; width: fit-content; max-width: calc(100% - 24px); margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 7px 16px 7px 8px; border-radius: 99px;
+  background: #fff; color: #1c1a15; box-shadow: 0 10px 30px rgba(0,0,0,.25), 0 0 0 4px color-mix(in srgb, var(--cc) 55%, transparent); }
+.mg-cue.pop { animation: mgPop .5s var(--ease, ease-out); }
+.mg-cue .e { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 21px; background: color-mix(in srgb, var(--cc) 30%, #fff); flex: none; }
+.mg-cue b { display: block; font-size: 16.5px; font-weight: 850; letter-spacing: -.01em; }
+.mg-cue small { display: block; font-size: 12.5px; color: #6b665c; }
+.mg-cue.gold { background: linear-gradient(120deg, #fff6d6, #ffe9a3); }
+@keyframes mgPop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
+.mg-rail { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; pointer-events: none; }
+.mg-bud { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; background: rgba(255,255,255,.85); box-shadow: 0 0 0 2px color-mix(in srgb, var(--cc) 70%, transparent); transition: transform .3s, opacity .3s, background .3s; }
+.mg-bud.new { animation: mgBud 1s ease-in-out infinite; }
+.mg-bud.bloom { background: var(--cc); transform: scale(1.08); }
+.mg-bud.bloom::after { content: '🌸'; position: absolute; font-size: 11px; transform: translate(12px, -12px); }
+.mg-bud { position: relative; }
+.mg-bud.wilt { opacity: .4; filter: grayscale(1); transform: scale(.85); }
+.mg-bud.gold { box-shadow: 0 0 0 2px #ffcf4d, 0 0 14px #ffcf4d; }
+@keyframes mgBud { 50% { transform: scale(1.18); } }
+.mg-msg { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%) translateY(10px); padding: 8px 16px; border-radius: 99px; background: rgba(12,20,32,.7); color: #fff; font-weight: 700; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; }
+.mg-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.mg-start { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(10, 30, 20, .25); backdrop-filter: blur(2px); }
+.mg-start-card { width: min(460px, 100%); max-height: 100%; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 22px 22px 18px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.mg-start-e { font-size: 44px; line-height: 1; animation: scBob 3s ease-in-out infinite; }
+.mg-start-card small { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--text-3); }
+.mg-start-card h2 { font-size: 24px; font-weight: 850; letter-spacing: -.02em; }
+.mg-how { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin: 4px 0; }
+.mg-how span { padding: 6px 10px; border-radius: 99px; background: var(--card-2); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.mg-how i { font-style: normal; color: var(--text-3); }
+.mg-art { display: block; width: 100%; max-height: 300px; object-fit: cover; border-radius: 14px; margin: 14px 0 8px; }
+.mg-used { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.mg-goals { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.mg-start-card p { margin: 4px 0 0; font-size: 14px; color: var(--text-2); }
+.mg-mark { background: color-mix(in srgb, var(--cc) 35%, transparent); color: inherit; border-radius: 4px; padding: 0 2px; box-shadow: inset 0 -2px 0 var(--cc); }
+@media (max-width: 760px) {
+  .mg-hud { padding: 8px 10px; gap: 6px 10px; }
+  .mg-topic b { font-size: 15px; }
+  .mg-stats { font-size: 12.5px; gap: 10px; }
+  .mg-cue { padding: 6px 12px 6px 6px; gap: 8px; }
+  .mg-cue .e { width: 32px; height: 32px; font-size: 17px; }
+  .mg-cue b { font-size: 14.5px; }
+  .mg-cue small { font-size: 11.5px; }
+  .mg-bud { width: 28px; height: 28px; font-size: 14px; }
+  .mg-start-card { padding: 16px; gap: 6px; }
+  .mg-start-card h2 { font-size: 20px; }
+  .mg-how span { font-size: 12px; padding: 5px 9px; }
+  .mg-how i { display: none; }
+}
